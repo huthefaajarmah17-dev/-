@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إبداعاتي في ملفي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .student-header {
+            background: linear-gradient(135deg, #667eea 0%, #f093fb 100%);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .login-form, .add-student-form {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .student-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .dashboard {
+            padding: 30px;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .student-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .student-page {
+            background: linear-gradient(135deg, #667eea 0%, #f093fb 100%);
+            min-height: 100vh;
+        }
+
+        .post-form {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .posts-container {
+            margin: 20px;
+        }
+
+        .post {
+            background: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .post-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .response {
+            background: #f0f8ff;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid #667eea;
+        }
+
+        .response-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            margin: 20px;
+        }
+
+        .error {
+            color: #ff4757;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: #2ed573;
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            max-height: 80%;
+            margin-top: 5%;
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .file-input {
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .students-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Page -->
+        <div id="loginPage" class="page active">
+            <div class="header">
+                <h1>إبداعاتي في ملفي</h1>
+                <p>مرحباً بك في منصة التعلم</p>
+            </div>
+            <div class="login-form">
+                <h2>تسجيل الدخول</h2>
+                <div class="form-group">
+                    <label for="username">اسم المستخدم:</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button onclick="login()">دخول</button>
+                <div id="loginError" class="error"></div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherPage" class="page">
+            <div class="header">
+                <h1>إبداعاتي في ملفي - لوحة المعلم</h1>
+                <button class="back-button" onclick="logout()">تسجيل الخروج</button>
+            </div>
+            <div class="dashboard">
+                <h2>إضافة طالب جديد</h2>
+                <div class="add-student-form">
+                    <div class="form-group">
+                        <label for="studentName">اسم الطالب:</label>
+                        <input type="text" id="studentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentPassword">كلمة مرور الطالب:</label>
+                        <input type="password" id="studentPassword" required>
+                    </div>
+                    <button onclick="addStudent()">إضافة طالب</button>
+                    <div id="addStudentMessage"></div>
+                </div>
+
+                <h2>الطلاب المسجلون</h2>
+                <div id="studentsGrid" class="students-grid"></div>
+            </div>
+        </div>
+
+        <!-- Student Page -->
+        <div id="studentPage" class="page student-page">
+            <div class="header student-header">
+                <h1>إبداعاتي في ملفي - صفحة الطالب</h1>
+                <h2 id="studentNameDisplay"></h2>
+                <button class="back-button" onclick="logout()">تسجيل الخروج</button>
+            </div>
+
+            <div class="post-form">
+                <h3>إضافة منشور جديد</h3>
+                <div class="form-group">
+                    <label for="postText">النص:</label>
+                    <textarea id="postText" rows="4" placeholder="اكتب تعليقك هنا..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="postImage">إضافة صورة:</label>
+                    <input type="file" id="postImage" accept="image/*" class="file-input">
+                </div>
+                <button class="student-button" onclick="addPost()">نشر</button>
+                <div id="postMessage"></div>
+            </div>
+
+            <div id="postsContainer" class="posts-container"></div>
+        </div>
+
+        <!-- Teacher View Student Page -->
+        <div id="teacherStudentPage" class="page student-page">
+            <div class="header student-header">
+                <h1>إبداعاتي في ملفي - عرض صفحة الطالب</h1>
+                <h2 id="teacherViewStudentName"></h2>
+                <button class="back-button" onclick="backToTeacherDashboard()">العودة للوحة المعلم</button>
+            </div>
+
+            <div id="teacherPostsContainer" class="posts-container"></div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentUserType = null;
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let posts = JSON.parse(localStorage.getItem('posts')) || {};
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (username === '1234' && password === '1234') {
+                currentUser = 'teacher';
+                currentUserType = 'teacher';
+                showPage('teacherPage');
+                loadStudents();
+                errorDiv.textContent = '';
+            } else {
+                const student = students.find(s => s.name === username && s.password === password);
+                if (student) {
+                    currentUser = student.name;
+                    currentUserType = 'student';
+                    document.getElementById('studentNameDisplay').textContent = student.name;
+                    showPage('studentPage');
+                    loadStudentPosts();
+                    errorDiv.textContent = '';
+                } else {
+                    errorDiv.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                }
+            }
+
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function logout() {
+            currentUser = null;
+            currentUserType = null;
+            showPage('loginPage');
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentName').value;
+            const password = document.getElementById('studentPassword').value;
+            const messageDiv = document.getElementById('addStudentMessage');
+
+            if (!name || !password) {
+                messageDiv.innerHTML = '<span class="error">يرجى ملء جميع الحقول</span>';
+                return;
+            }
+
+            if (students.find(s => s.name === name)) {
+                messageDiv.innerHTML = '<span class="error">اسم الطالب موجود بالفعل</span>';
+                return;
+            }
+
+            students.push({ name, password });
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPassword').value = '';
+            messageDiv.innerHTML = '<span class="success">تم إضافة الطالب بنجاح</span>';
+            
+            loadStudents();
+        }
+
+        function loadStudents() {
+            const grid = document.getElementById('studentsGrid');
+            grid.innerHTML = '';
+
+            students.forEach(student => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <h3>${student.name}</h3>
+                    <button onclick="viewStudentPage('${student.name}')">عرض صفحة الطالب</button>
+                    <button onclick="deleteStudent('${student.name}')" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);">حذف الطالب</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function deleteStudent(studentName) {
+            if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+                students = students.filter(s => s.name !== studentName);
+                localStorage.setItem('students', JSON.stringify(students));
+                delete posts[studentName];
+                localStorage.setItem('posts', JSON.stringify(posts));
+                loadStudents();
+            }
+        }
+
+        function viewStudentPage(studentName) {
+            document.getElementById('teacherViewStudentName').textContent = studentName;
+            showPage('teacherStudentPage');
+            loadTeacherViewPosts(studentName);
+        }
+
+        function backToTeacherDashboard() {
+            showPage('teacherPage');
+            loadStudents();
+        }
+
+        function addPost() {
+            const text = document.getElementById('postText').value;
+            const imageFile = document.getElementById('postImage').files[0];
+            const messageDiv = document.getElementById('postMessage');
+
+            if (!text && !imageFile) {
+                messageDiv.innerHTML = '<span class="error">يرجى إضافة نص أو صورة</span>';
+                return;
+            }
+
+            if (!posts[currentUser]) {
+                posts[currentUser] = [];
+            }
+
+            const post = {
+                id: Date.now(),
+                text: text,
+                timestamp: new Date().toLocaleString('ar-SA'),
+                responses: []
+            };
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    post.image = e.target.result;
+                    posts[currentUser].push(post);
+                    localStorage.setItem('posts', JSON.stringify(posts));
+                    
+                    document.getElementById('postText').value = '';
+                    document.getElementById('postImage').value = '';
+                    messageDiv.innerHTML = '<span class="success">تم نشر المنشور بنجاح</span>';
+                    
+                    loadStudentPosts();
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                posts[currentUser].push(post);
+                localStorage.setItem('posts', JSON.stringify(posts));
+                
+                document.getElementById('postText').value = '';
+                messageDiv.innerHTML = '<span class="success">تم نشر المنشور بنجاح</span>';
+                
+                loadStudentPosts();
+            }
+        }
+
+        function loadStudentPosts() {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+
+            if (!posts[currentUser] || posts[currentUser].length === 0) {
+                container.innerHTML = '<div class="post"><p>لا توجد منشورات بعد</p></div>';
+                return;
+            }
+
+            posts[currentUser].forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post';
+                postDiv.innerHTML = `
+                    <p><strong>تاريخ النشر:</strong> ${post.timestamp}</p>
+                    ${post.text ? `<p>${post.text}</p>` : ''}
+                    ${post.image ? `<img src="${post.image}" alt="صورة المنشور" class="post-image" onclick="openModal('${post.image}')">` : ''}
+                    ${post.responses.map(response => `
+                        <div class="response">
+                            <strong>رد المعلم:</strong> ${response.text}
+                            <br><small>${response.timestamp}</small>
+                        </div>
+                    `).join('')}
+                `;
+                container.appendChild(postDiv);
+            });
+        }
+
+        function loadTeacherViewPosts(studentName) {
+            const container = document.getElementById('teacherPostsContainer');
+            container.innerHTML = '';
+
+            if (!posts[studentName] || posts[studentName].length === 0) {
+                container.innerHTML = '<div class="post"><p>لا توجد منشورات لهذا الطالب</p></div>';
+                return;
+            }
+
+            posts[studentName].forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post';
+                postDiv.innerHTML = `
+                    <p><strong>تاريخ النشر:</strong> ${post.timestamp}</p>
+                    ${post.text ? `<p>${post.text}</p>` : ''}
+                    ${post.image ? `<img src="${post.image}" alt="صورة المنشور" class="post-image" onclick="openModal('${post.image}')">` : ''}
+                    ${post.responses.map(response => `
+                        <div class="response">
+                            <strong>رد المعلم:</strong> ${response.text}
+                            <br><small>${response.timestamp}</small>
+                        </div>
+                    `).join('')}
+                    <div class="response-form">
+                        <textarea id="response_${post.id}" placeholder="اكتب ردك هنا..." rows="3"></textarea>
+                        <button onclick="addResponse('${studentName}', ${post.id})">إضافة رد</button>
+                    </div>
+                `;
+                container.appendChild(postDiv);
+            });
+        }
+
+        function addResponse(studentName, postId) {
+            const responseText = document.getElementById(`response_${postId}`).value;
+            
+            if (!responseText.trim()) {
+                alert('يرجى كتابة رد');
+                return;
+            }
+
+            const post = posts[studentName].find(p => p.id === postId);
+            if (post) {
+                post.responses.push({
+                    text: responseText,
+                    timestamp: new Date().toLocaleString('ar-SA')
+                });
+                
+                localStorage.setItem('posts', JSON.stringify(posts));
+                loadTeacherViewPosts(studentName);
+            }
+        }
+
+        function openModal(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = 'block';
+            modalImg.src = imageSrc;
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside the image
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Enter key support for login
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('loginPage').classList.contains('active')) {
+                login();
+            }
+        });
+
+        // Initialize
+        loadStudents();
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إبداعاتي في ملفي - صفحة الطالب</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="student-page">
+    <div class="container">
+        <header class="header">
+            <h1>إبداعاتي في ملفي</h1>
+            <div class="header-actions">
+                <span id="welcomeMessage"></span>
+                <button onclick="logout()" class="btn-secondary">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <div class="student-content">
+            <div id="addPostSection" class="section" style="display: none;">
+                <h2>إضافة منشور جديد</h2>
+                <form id="addPostForm" class="add-post-form">
+                    <div class="form-group">
+                        <label for="postText">النص:</label>
+                        <textarea id="postText" rows="4" placeholder="اكتب تعليقك هنا..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="postImage">إضافة صورة:</label>
+                        <input type="file" id="postImage" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-primary">نشر</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>المنشورات</h2>
+                <div id="postsList" class="posts-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentStudent = '';
+        let isTeacherViewing = false;
+
+        // Determine if teacher is viewing or student is logged in
+        if (localStorage.getItem('userType') === 'teacher' && localStorage.getItem('viewingStudent')) {
+            currentStudent = localStorage.getItem('viewingStudent');
+            isTeacherViewing = true;
+            document.getElementById('welcomeMessage').textContent = `عرض صفحة الطالب: ${currentStudent}`;
+        } else if (localStorage.getItem('userType') === 'student') {
+            currentStudent = localStorage.getItem('currentStudent');
+            isTeacherViewing = false;
+            document.getElementById('welcomeMessage').textContent = `مرحباً ${currentStudent}`;
+            document.getElementById('addPostSection').style.display = 'block';
+        } else {
+            window.location.href = 'index.html';
+        }
+
+        function loadPosts() {
+            const posts = JSON.parse(localStorage.getItem(`posts_${currentStudent}`) || '[]');
+            const postsList = document.getElementById('postsList');
+            
+            if (posts.length === 0) {
+                postsList.innerHTML = '<p class="no-posts">لا توجد منشورات</p>';
+                return;
+            }
+            
+            postsList.innerHTML = posts.map((post, index) => `
+                <div class="post-card">
+                    <div class="post-header">
+                        <span class="post-author">${currentStudent}</span>
+                        <span class="post-date">${new Date(post.date).toLocaleDateString('ar-SA')}</span>
+                    </div>
+                    
+                    ${post.text ? `<div class="post-text">${post.text}</div>` : ''}
+                    
+                    ${post.image ? `<div class="post-image">
+                        <img src="${post.image}" alt="صورة المنشور" onclick="openImageModal('${post.image}')">
+                    </div>` : ''}
+                    
+                    <div class="post-responses">
+                        <h4>ردود المعلم:</h4>
+                        <div class="responses-list">
+                            ${post.responses ? post.responses.map(response => `
+                                <div class="response">
+                                    <div class="response-header">
+                                        <span class="response-author">المعلم</span>
+                                        <span class="response-date">${new Date(response.date).toLocaleDateString('ar-SA')}</span>
+                                    </div>
+                                    <div class="response-text">${response.text}</div>
+                                </div>
+                            `).join('') : '<p class="no-responses">لا توجد ردود</p>'}
+                        </div>
+                        
+                        ${isTeacherViewing ? `
+                            <form class="response-form" onsubmit="addResponse(event, ${index})">
+                                <textarea placeholder="اكتب ردك هنا..." required></textarea>
+                                <button type="submit" class="btn-primary">إضافة رد</button>
+                            </form>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addResponse(event, postIndex) {
+            event.preventDefault();
+            
+            const responseText = event.target.querySelector('textarea').value;
+            const posts = JSON.parse(localStorage.getItem(`posts_${currentStudent}`) || '[]');
+            
+            if (!posts[postIndex].responses) {
+                posts[postIndex].responses = [];
+            }
+            
+            posts[postIndex].responses.push({
+                text: responseText,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem(`posts_${currentStudent}`, JSON.stringify(posts));
+            event.target.querySelector('textarea').value = '';
+            loadPosts();
+        }
+
+        function openImageModal(imageSrc) {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-modal" onclick="this.parentElement.parentElement.remove()">&times;</span>
+                    <img src="${imageSrc}" alt="صورة مكبرة">
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        if (!isTeacherViewing) {
+            document.getElementById('addPostForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const text = document.getElementById('postText').value;
+                const imageFile = document.getElementById('postImage').files[0];
+                
+                if (!text && !imageFile) {
+                    alert('يرجى إضافة نص أو صورة');
+                    return;
+                }
+                
+                const post = {
+                    text: text,
+                    date: new Date().toISOString(),
+                    responses: []
+                };
+                
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        post.image = e.target.result;
+                        savePost(post);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    savePost(post);
+                }
+            });
+        }
+
+        function savePost(post) {
+            const posts = JSON.parse(localStorage.getItem(`posts_${currentStudent}`) || '[]');
+            posts.unshift(post);
+            localStorage.setItem(`posts_${currentStudent}`, JSON.stringify(posts));
+            
+            // Clear form
+            document.getElementById('postText').value = '';
+            document.getElementById('postImage').value = '';
+            
+            loadPosts();
+        }
+
+        // Load posts on page load
+        loadPosts();
+    </script>
+</body>
+</html>
